@@ -165,21 +165,16 @@ fun hasLocalChanges(): Boolean =
 fun exec(vararg command: String): String? {
     return try {
         val stdout = ByteArrayOutputStream()
-        val errout = ByteArrayOutputStream()
 
-        exec {
+        val result = exec {
             commandLine = command.toList()
             standardOutput = stdout
-            errorOutput = errout
+            errorOutput = ByteArrayOutputStream()
             isIgnoreExitValue = true
         }
 
-        if (errout.size() > 0)
-            throw Error(errout.toString(Charsets.UTF_8))
-
-        stdout.toString(Charsets.UTF_8).trim()
-    } catch (e: Throwable) {
-        e.printStackTrace()
+        if (result.exitValue == 0) stdout.toString(Charsets.UTF_8).trim() else null
+    } catch (_: Exception) {
         null
     }
 }
