@@ -1,0 +1,85 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      versionName:
+        description: "Versão (ex: 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build core bundle
+        working-directory: core
+        run: |
+          bun install --frozen-lockfile
+          bun run build --build-minify --portable --no-dev
+          cp dist/ratoscord.min.js "$GITHUB_WORKSPACE/ratoscord.min.js"
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode keystore
+        run: echo "${{ secrets.KEYSTORE }}" | base64 -d > "$GITHUB_WORKSPACE/signing-key.jks"
+
+      - name: Build Manager APK
+        working-directory: loader
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ENTRY_ALIAS: ${{ secrets.KEYSTORE_ENTRY_ALIAS }}
+          KEYSTORE_ENTRY_PASSWORD: ${{ secrets.KEYSTORE_ENTRY_PASSWORD }}
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+          RELEASE_VERSION: ${{ inputs.versionName }}
+        run: |
+          cp "$GITHUB_WORKSPACE/signing-key.jks" app/keystore.jks
+          bash ./gradlew assembleRelease "-Pversion=$RELEASE_VERSION" "-PreleaseRepo=$GITHUB_REPOSITORY"
+          cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/ratoscord-manager.apk"
+
+      - name: Build Xposed APK
+        working-directory: xposed
+        env:
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: |
+          cp "$GITHUB_WORKSPACE/ratoscord.min.js" app/src/main/assets/ratoscord.bundle
+          bash ./gradlew assembleRelease \
+            "-PreleaseRepo=$GITHUB_REPOSITORY" \
+            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/signing-key.jks \
+            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.KEYSTORE_ENTRY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.KEYSTORE_ENTRY_PASSWORD }}"
+          cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/ratoscord-xposed.apk"
+
+      - name: Publish release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.versionName }}
+        run: |
+          tag="v$RELEASE_VERSION"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" \
+            --title "Ratoscord Mobile $tag" \
+            --generate-notes \
+            "$GITHUB_WORKSPACE/ratoscord.min.js" \
+            "$GITHUB_WORKSPACE/ratoscord-manager.apk" \
+            "$GITHUB_WORKSPACE/ratoscord-xposed.apk"

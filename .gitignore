@@ -1,0 +1,32 @@
+# Node / core
+node_modules/
+core/dist/
+xposed/app/src/main/assets/ratoscord.bundle
+/docs/auth-preview.html
+*.log
+
+# Gradle / Android
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.apk
+*.aab
+
+# Assinatura — NUNCA commitar
+*.jks
+*.keystore
+*.p12
+*.pfx
+signing-key*
+.env
+.env.*
+!.env.example
+
+# Editores
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp

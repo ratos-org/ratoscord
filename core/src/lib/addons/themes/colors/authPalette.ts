@@ -1,0 +1,68 @@
+export const AUTH_THEME = "ratoscord-auth";
+export const AUTH_THEME_BASE = "darker";
+export const AUTH_BUTTON_RADIUS = 24;
+
+const background = "#050506";
+export const authPalette = {
+    background,
+    surface: "#1B1C20",
+    raised: "#27282D",
+    text: "#F5F5F5",
+    muted: "#B4B5BD",
+    accent: "#18C46C",
+    onAccent: background,
+    outline: "#747681",
+    pressed: "#15AA5E",
+};
+
+const { surface, raised, text, muted, accent, onAccent, outline, pressed } = authPalette;
+
+export const authSemanticColors: Readonly<Record<string, string>> = {
+    BACKGROUND_PRIMARY: background,
+    BACKGROUND_MOBILE_PRIMARY: background,
+    BACKGROUND_SECONDARY: surface,
+    BACKGROUND_TERTIARY: raised,
+    BACKGROUND_BASE_LOWEST: background,
+    BACKGROUND_BASE_LOWER: surface,
+    BACKGROUND_BASE_LOW: background,
+    BG_BASE_PRIMARY: background,
+    BG_BASE_SECONDARY: surface,
+    BG_BASE_TERTIARY: raised,
+    BORDER_SUBTLE: raised,
+    BORDER_FOCUS: accent,
+    TEXT_DEFAULT: text,
+    TEXT_NORMAL: text,
+    TEXT_STRONG: text,
+    TEXT_MUTED: muted,
+    TEXT_SECONDARY: muted,
+    TEXT_BRAND: accent,
+    TEXT_LINK: accent,
+    TEXT_OVERLAY_LIGHT: text,
+    INPUT_BACKGROUND_DEFAULT: surface,
+    INPUT_BORDER_DEFAULT: outline,
+    INPUT_BORDER_ACTIVE: accent,
+    INPUT_TEXT_DEFAULT: text,
+    INPUT_PLACEHOLDER_TEXT_DEFAULT: muted,
+    INPUT_ICON_DEFAULT: muted,
+    BUTTON_BRAND_BACKGROUND: accent,
+    BUTTON_BRAND_TEXT: onAccent,
+    BUTTON_PRIMARY_DISABLED_BACKGROUND: raised,
+    CONTROL_PRIMARY_BACKGROUND_DEFAULT: accent,
+    CONTROL_PRIMARY_BACKGROUND_ACTIVE: pressed,
+    CONTROL_PRIMARY_TEXT_DEFAULT: onAccent,
+    CONTROL_PRIMARY_BORDER_DEFAULT: accent,
+    CONTROL_PRIMARY_BORDER_ACTIVE: pressed,
+    CONTROL_OVERLAY_PRIMARY_BACKGROUND_DEFAULT: accent,
+    CONTROL_OVERLAY_PRIMARY_BACKGROUND_ACTIVE: pressed,
+    CONTROL_OVERLAY_PRIMARY_TEXT_DEFAULT: onAccent,
+    CONTROL_OVERLAY_PRIMARY_BORDER_DEFAULT: accent,
+    CONTROL_OVERLAY_SECONDARY_BACKGROUND_DEFAULT: surface,
+    CONTROL_OVERLAY_SECONDARY_BACKGROUND_ACTIVE: raised,
+    CONTROL_OVERLAY_SECONDARY_TEXT_DEFAULT: text,
+    CONTROL_OVERLAY_SECONDARY_BORDER_DEFAULT: outline,
+    CONTROL_SECONDARY_BACKGROUND_DEFAULT: surface,
+    CONTROL_SECONDARY_BACKGROUND_ACTIVE: raised,
+    CONTROL_SECONDARY_TEXT_DEFAULT: text,
+    CONTROL_SECONDARY_BORDER_DEFAULT: outline,
+    CONTROL_SECONDARY_BORDER_ACTIVE: outline,
+};
