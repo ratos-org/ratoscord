@@ -52,20 +52,30 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
     }
 
     override fun handleLoadPackage(param: XC_LoadPackage.LoadPackageParam) = with(param) {
-        if (hooked) return
+        if (hooked || processName != packageName) return
 
-        val reactActivity = classLoader.loadClass(Constants.TARGET_ACTIVITY)
+        val onCreate = sequenceOf(Constants.TARGET_ACTIVITY, Constants.MAIN_ACTIVITY)
+            .mapNotNull { classLoader.safeLoadClass(it) }
+            .filter { Activity::class.java.isAssignableFrom(it) }
+            .firstNotNullOfOrNull {
+                runCatching { it.method("onCreate", Bundle::class.java) }.getOrNull()
+            }
+        if (onCreate == null) {
+            Log.w("No supported main activity for $packageName")
+            return
+        }
 
         ContextWrapper::class.java.hookMethod("attachBaseContext", Context::class.java) {
             after {
                 val ctx = args[0] as Context
+                if (ctx.packageName != packageName || HookStateHolder.gotContext) return@after
                 HookStateHolder.gotContext = true
                 Log.i("Received Context")
                 this@Main.onContext(ctx)
             }
         }
 
-        reactActivity.hookMethod("onCreate", Bundle::class.java) {
+        onCreate.hook {
             after {
                 val act = thisObject as Activity
                 Log.i("Received Activity")
@@ -73,6 +83,7 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
                 if (!HookStateHolder.gotContext) {
                     Log.w("Activity created before we got Context, process may have been recreated!")
                     this@Main.onContext(act.applicationContext)
+                    HookStateHolder.gotContext = true
                 }
 
                 this@Main.onActivity(act)
@@ -86,7 +97,11 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
     }
 
     override fun onLoad(packageParam: XC_LoadPackage.LoadPackageParam) {
-        for (module in modules) module.onLoad(packageParam)
+        for (module in modules) {
+            runCatching { module.onLoad(packageParam) }.onFailure {
+                Log.w("Could not initialize ${module.javaClass.simpleName}", it)
+            }
+        }
     }
 
     override fun onContext(context: Context) {

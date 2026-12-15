@@ -9,6 +9,8 @@ import io.ktor.client.request.url
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+internal const val COMMITS_PAGE_SIZE = 30
+
 class RestService(
     private val httpService: HttpService,
     private val prefs: PreferenceManager
@@ -30,6 +32,7 @@ class RestService(
         httpService.request<List<Commit>> {
             url("https://api.github.com/repos/$repo/commits")
             parameter("page", page)
+            parameter("per_page", COMMITS_PAGE_SIZE)
         }
     }
 

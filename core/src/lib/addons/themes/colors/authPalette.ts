@@ -5,8 +5,8 @@ export const AUTH_BUTTON_RADIUS = 24;
 const background = "#050506";
 export const authPalette = {
     background,
-    surface: "#1B1C20",
-    raised: "#27282D",
+    surface: "#101210",
+    raised: "#1A1D1B",
     text: "#F5F5F5",
     muted: "#B4B5BD",
     accent: "#18C46C",

@@ -81,11 +81,10 @@ object ThemesModule : Module() {
     }
 
     fun hookTheme() {
-        val themeManager = param.classLoader.loadClass("com.discord.theme.utils.ColorUtilsKt")
-        val darkTheme = param.classLoader.loadClass("com.discord.theme.DarkerTheme")
-        val lightTheme = param.classLoader.loadClass("com.discord.theme.LightTheme")
-
         val theme = this.theme ?: return
+        val themeManager = param.classLoader.safeLoadClass("com.discord.theme.utils.ColorUtilsKt") ?: return
+        val darkTheme = param.classLoader.safeLoadClass("com.discord.theme.DarkerTheme") ?: return
+        val lightTheme = param.classLoader.safeLoadClass("com.discord.theme.LightTheme") ?: return
 
         theme.data.rawColors?.forEach { (key, value) ->
             rawColorMap[key.lowercase()] = hexStringToColorInt(value)

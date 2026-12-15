@@ -1,3 +1,4 @@
+import { proxyLazy } from "@lib/utils/lazy";
 import { getPolyfillModuleCacher } from "@metro/internals/caches";
 import { LiteralUnion } from "type-fest";
 
@@ -102,7 +103,7 @@ type Keys = LiteralUnion<typeof redesignProps extends Set<infer U> ? U : string,
 const _module = {} as Record<Keys, any>;
 const _source = {} as Record<Keys, number>;
 
-const cacher = getPolyfillModuleCacher("redesign_module");
+const cacher = getPolyfillModuleCacher("redesign_module_v2");
 
 for (const [id, moduleExports] of cacher.getModules()) {
     for (const prop of redesignProps) {
@@ -115,6 +116,8 @@ for (const [id, moduleExports] of cacher.getModules()) {
         } else {
             continue;
         }
+
+        if (prop === "Card" && !actualExports.InternalCard) continue;
 
         const exportsKeysLength = Reflect.ownKeys(actualExports).length;
         if (_source[prop] && exportsKeysLength >= _source[prop]) {
@@ -130,6 +133,8 @@ for (const [id, moduleExports] of cacher.getModules()) {
         }
     }
 }
+
+_module.Card ??= proxyLazy(() => require("@ui/components/Card").default);
 
 cacher.finish();
 

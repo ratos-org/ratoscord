@@ -57,22 +57,25 @@ export const VdPluginManager = {
             throw new Error(`Failed to fetch manifest for ${id}`);
         }
 
-        let pluginJs: string | undefined;
+        let pluginJs = existingPlugin?.js;
 
-        if (existingPlugin?.manifest.hash !== pluginManifest.hash) {
+        if (!pluginJs || existingPlugin?.manifest.hash !== pluginManifest.hash) {
             try {
                 pluginJs = await (await this.pluginFetch(id + (pluginManifest.main || "index.js"))).text();
-            } catch { }  
+            } catch {
+                throw new Error(`Failed to fetch JS for ${id}`);
+            }
         }
 
-        if (!pluginJs && !existingPlugin) throw new Error(`Failed to fetch JS for ${id}`);
+        if (!pluginJs) throw new Error(`Failed to fetch JS for ${id}`);
+        if (plugins[id] !== existingPlugin) return;
 
         plugins[id] = {
             id: id,
             manifest: pluginManifest,
             enabled: existingPlugin?.enabled ?? false,
             update: existingPlugin?.update ?? true,
-            js: pluginJs ?? existingPlugin.js,
+            js: pluginJs,
         };
     },
 
@@ -165,7 +168,11 @@ export const VdPluginManager = {
 
         if (!settings.safeMode?.enabled) {
             await Promise.allSettled(allIds.filter(pl => plugins[pl].enabled).map(async pl => (plugins[pl].update && await this.fetchPlugin(pl).catch((e: Error) => logger.error(e.message)), await this.startPlugin(pl))));
-            allIds.filter(pl => !plugins[pl].enabled && plugins[pl].update).forEach(pl => this.fetchPlugin(pl));
+            for (const id of allIds) {
+                if (plugins[id]?.enabled === false && plugins[id].update) {
+                    void this.fetchPlugin(id).catch(error => logger.error(error));
+                }
+            }
         }
 
         return () => this.stopAllPlugins();

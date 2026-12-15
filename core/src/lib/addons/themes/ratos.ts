@@ -4,13 +4,13 @@ import { VendettaThemeManifest } from "./colors/types";
 
 export const RATOS_THEME_ID = "ratoscord:theme";
 
-const ground = ["#080D0B", "#FFFFFF"];
-const surface = ["#101815", "#F5FAF7"];
-const raised = ["#192821", "#E6F2EB"];
+const ground = ["#050506", "#FFFFFF"];
+const surface = ["#101210", "#F5FAF7"];
+const raised = ["#1A1D1B", "#E6F2EB"];
 const text = ["#F5FFF9", "#0A211A"];
 const textMuted = ["#ABBBB3", "#4C6259"];
-const accent = ["#51DE73", "#00654D"];
-const onAccent = ["#04271E", "#FFFFFF"];
+const accent = ["#18C46C", "#00654D"];
+const onAccent = ["#050506", "#FFFFFF"];
 
 export const ratosTheme: VendettaThemeManifest = {
     spec: 2,

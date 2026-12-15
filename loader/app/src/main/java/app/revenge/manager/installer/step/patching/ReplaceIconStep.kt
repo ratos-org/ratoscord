@@ -9,6 +9,7 @@ import app.revenge.manager.installer.step.StepGroup
 import app.revenge.manager.installer.step.StepRunner
 import app.revenge.manager.installer.step.download.DownloadBaseStep
 import app.revenge.manager.installer.utils.ArscUtil
+import app.revenge.manager.installer.utils.ArscUtil.findDrawables
 import app.revenge.manager.installer.utils.ArscUtil.getMainArscChunk
 import app.revenge.manager.installer.utils.ArscUtil.replaceDrawable
 import app.revenge.manager.installer.utils.ArscUtil.getAdaptiveIconFiles
@@ -30,13 +31,9 @@ class ReplaceIconStep : Step() {
         val iconRscIds = AxmlUtil.readManifestIconInfo(baseApk)
         val iconFiles = setOf(iconRscIds.squareIcon, iconRscIds.roundIcon)
             .flatMap { table.getAdaptiveIconFiles(it) }.toSet()
-        if (iconFiles.isEmpty()) {
-            runner.logger.i("No adaptive launcher icon found for this Discord version")
-            return
-        }
         val iconPath = "res/drawable/ratoscord_launcher_mark.png"
         val iconPathIndex = table.stringPool.addString(iconPath)
-        var changed = false
+        val replacements = mutableMapOf<String, Int>()
         for (iconFile in iconFiles) {
             val patched = AxmlUtil.patchAdaptiveIcon(
                 apk = baseApk,
@@ -44,15 +41,32 @@ class ReplaceIconStep : Step() {
                 backgroundColor = BuildConfig.MODDED_APP_ICON,
                 replaceForeground = { table.replaceDrawable(it, iconPathIndex) },
             )
-            changed = changed || patched
+            if (patched) replacements[iconPath] = R.drawable.ratoscord_launcher_mark
         }
-        if (!changed) return
 
-        val iconBytes = context.resources.openRawResource(R.drawable.ratoscord_launcher_mark).use { it.readBytes() }
-        ZipWriter(baseApk, true).use {
-            it.writeEntry(iconPath, iconBytes)
-            it.deleteEntry("resources.arsc")
-            it.writeEntry("resources.arsc", arsc.toByteArray())
+        val darkSplash = setOf("ic_splash_logo", "splash_logo")
+        val lightSplash = setOf("ic_splash_logo_light", "splash_logo_light")
+        for ((name, resourceId) in table.findDrawables(darkSplash + lightSplash)) {
+            val lightTheme = name in lightSplash
+            val path = if (lightTheme) {
+                "res/drawable/ratoscord_splash_mono_escuro.png"
+            } else {
+                "res/drawable/ratoscord_splash_mono_claro.png"
+            }
+            if (table.replaceDrawable(resourceId, table.stringPool.addString(path, true))) {
+                replacements[path] = if (lightTheme) R.drawable.ratoscord_splash_mono_escuro
+                else R.drawable.ratoscord_splash_mono_claro
+            }
+        }
+        if (replacements.isEmpty()) return
+
+        ZipWriter(baseApk, true).use { zip ->
+            for ((path, drawable) in replacements) {
+                val bytes = context.resources.openRawResource(drawable).use { it.readBytes() }
+                zip.writeEntry(path, bytes)
+            }
+            zip.deleteEntry("resources.arsc")
+            zip.writeEntry("resources.arsc", arsc.toByteArray())
         }
     }
 

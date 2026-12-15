@@ -38,6 +38,20 @@ object ArscUtil {
         return replaced
     }
 
+    fun ResourceTableChunk.findDrawables(names: Set<String>): Map<String, BinaryResourceIdentifier> = buildMap {
+        for (packageChunk in packages) {
+            for (chunk in packageChunk.getTypeChunks("drawable")) {
+                for (index in 0 until chunk.totalEntryCount) {
+                    val entry = chunk.getEntry(index) ?: continue
+                    val name = entry.key()
+                    if (name in names) {
+                        put(name, BinaryResourceIdentifier.create(packageChunk.id, chunk.id, index))
+                    }
+                }
+            }
+        }
+    }
+
     fun ResourceTableChunk.getAdaptiveIconFiles(resourceId: BinaryResourceIdentifier): List<String> {
         val packageChunk = this.packages.find { it.id == resourceId.packageId() }
             ?: return emptyList()

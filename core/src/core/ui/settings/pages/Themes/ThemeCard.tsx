@@ -9,20 +9,16 @@ import { settings } from "@lib/api/settings";
 import { clipboard } from "@metro/common";
 import { showToast } from "@ui/toasts";
 
-function selectAndApply(value: boolean, theme: VdThemeInfo) {
+async function selectAndApply(value: boolean, theme: VdThemeInfo) {
     try {
-        selectTheme(value ? theme : null);
-    } catch (e: any) {
-        console.error("Error while selectAndApply,", e);
+        await selectTheme(value ? theme : null);
+    } catch (e) {
+        showToast(e instanceof Error ? e.message : String(e), findAssetId("XSmallIcon"));
     }
 }
 
 export default function ThemeCard({ item: theme }: CardWrapper<VdThemeInfo>) {
     useProxy(theme);
-
-    const [removed, setRemoved] = React.useState(false);
-
-    if (removed) return null;
 
     const { authors } = theme.data;
 
@@ -32,7 +28,7 @@ export default function ThemeCard({ item: theme }: CardWrapper<VdThemeInfo>) {
             headerSublabel={authors ? `by ${authors.map(i => i.name).join(", ")}` : ""}
             descriptionLabel={theme.data.description ?? "No description."}
             toggleType={!settings.safeMode?.enabled ? "radio" : undefined}
-            toggleValue={() => themes[theme.id].selected}
+            toggleValue={() => themes[theme.id]?.selected ?? false}
             onToggleChange={(v: boolean) => {
                 selectAndApply(v, theme);
             }}
@@ -67,14 +63,9 @@ export default function ThemeCard({ item: theme }: CardWrapper<VdThemeInfo>) {
                         confirmText: Strings.DELETE,
                         cancelText: Strings.CANCEL,
                         confirmColor: "red",
-                        onConfirm: () => {
-                            removeTheme(theme.id).then(wasSelected => {
-                                setRemoved(true);
-                                if (wasSelected) selectAndApply(false, theme);
-                            }).catch((e: Error) => {
-                                showToast(e.message, findAssetId("XSmallIcon"));
-                            });
-                        }
+                        onConfirm: () => removeTheme(theme.id).catch((e: Error) => {
+                            showToast(e.message, findAssetId("XSmallIcon"));
+                        })
                     })
                 },
             ]}

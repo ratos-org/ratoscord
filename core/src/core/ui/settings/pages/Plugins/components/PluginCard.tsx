@@ -125,7 +125,7 @@ export default function PluginCard({ result, item: plugin }: CardWrapper<Unified
 
     return (
         <CardContext.Provider value={cardContextValue}>
-            <Card>
+            <Card style={{ borderRadius: 16 }}>
                 <Stack spacing={16}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                         <View style={{ flexShrink: 1 }}>

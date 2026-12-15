@@ -26,6 +26,9 @@ class PayloadGlobalModule(private val modules: List<Module>) : Module() {
         })
 
     override fun onLoad(packageParam: XC_LoadPackage.LoadPackageParam) = with(packageParam) {
+        HookScriptLoaderModule.bridgelessPayload = {
+            "globalThis[${JSON.encodeToString(GLOBAL_NAME)}]=${getPayloadString()};"
+        }
         val catalystInstance = classLoader.safeLoadClass("com.facebook.react.bridge.CatalystInstanceImpl")
         val scriptLoader = classLoader.safeLoadClass("com.facebook.react.runtime.ReactInstance\$loadJSBundle$1")
             ?: classLoader.safeLoadClass("com.facebook.react.runtime.ReactInstance$1")

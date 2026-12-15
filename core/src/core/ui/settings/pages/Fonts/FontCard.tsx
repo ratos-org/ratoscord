@@ -73,7 +73,7 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
     const selected = fonts.__selected === font.name;
 
     return (
-        <Card>
+        <Card style={{ borderRadius: 16 }}>
             <Stack spacing={16}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <View>

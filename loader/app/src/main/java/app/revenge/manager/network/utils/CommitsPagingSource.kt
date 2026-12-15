@@ -5,24 +5,26 @@ import androidx.paging.PagingState
 import app.revenge.manager.BuildConfig
 import app.revenge.manager.domain.repository.RestRepository
 import app.revenge.manager.network.dto.Commit
+import app.revenge.manager.network.service.COMMITS_PAGE_SIZE
 
 class CommitsPagingSource(
     private val repo: RestRepository
 ) : PagingSource<Int, Commit>() {
 
     override fun getRefreshKey(state: PagingState<Int, Commit>): Int? =
-        state.anchorPosition?.let {
-            state.closestPageToPosition(it)?.prevKey
+        state.anchorPosition?.let { position ->
+            val page = state.closestPageToPosition(position)
+            page?.prevKey?.plus(1) ?: page?.nextKey?.minus(1)
         }
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Commit> {
-        val page = params.key ?: 0
+        val page = params.key ?: 1
 
         return when (val response = repo.getCommits(BuildConfig.REPO, page)) {
             is ApiResponse.Success -> LoadResult.Page(
                 data = response.data,
-                prevKey = if (page > 0) page - 1 else null,
-                nextKey = if (response.data.isNotEmpty()) page + 1 else null
+                prevKey = if (page > 1) page - 1 else null,
+                nextKey = if (response.data.size == COMMITS_PAGE_SIZE) page + 1 else null
             )
 
             is ApiResponse.Failure -> LoadResult.Error(response.error)

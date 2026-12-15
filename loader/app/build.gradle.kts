@@ -27,7 +27,7 @@ android {
         buildConfigField("String", "ORG_LINK", "\"https://github.com/ratos-org\"")
         buildConfigField("String", "INVITE_LINK", "\"https://discord.gg/UUs9NYbV4\"")
         buildConfigField("String", "MODDED_APP_PACKAGE_NAME", "\"io.github.bugaram.ratoscord\"")
-        buildConfigField("int", "MODDED_APP_ICON", "0xFF080D0B")
+        buildConfigField("int", "MODDED_APP_ICON", "0xFF050506")
         buildConfigField("int", "MODDED_APP_ICON_ALPHA", "0xFF1B3A5C")
         buildConfigField("int", "MODDED_APP_ICON_OTHER", "0xFF13263D")
 

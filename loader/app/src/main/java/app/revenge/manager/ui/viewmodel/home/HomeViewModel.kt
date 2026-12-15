@@ -25,6 +25,7 @@ import app.revenge.manager.installer.session.SessionInstaller
 import app.revenge.manager.installer.shizuku.ShizukuInstaller
 import app.revenge.manager.installer.shizuku.ShizukuPermissions
 import app.revenge.manager.network.dto.Release
+import app.revenge.manager.network.service.COMMITS_PAGE_SIZE
 import app.revenge.manager.network.utils.CommitsPagingSource
 import app.revenge.manager.network.utils.dataOrNull
 import app.revenge.manager.utils.DiscordVersion
@@ -57,7 +58,7 @@ class HomeViewModel(
     private var updateDownloadUrl by mutableStateOf<String?>(null)
     var showUpdateDialog by mutableStateOf(false)
     var isUpdating by mutableStateOf(false)
-    val commits = Pager(PagingConfig(pageSize = 30)) { CommitsPagingSource(repo) }.flow.cachedIn(
+    val commits = Pager(PagingConfig(pageSize = COMMITS_PAGE_SIZE)) { CommitsPagingSource(repo) }.flow.cachedIn(
         screenModelScope
     )
 
@@ -116,8 +117,15 @@ class HomeViewModel(
         screenModelScope.launch {
             val latest = repo.getLatestRelease(BuildConfig.REPO).dataOrNull ?: return@launch
             release = latest
-            updateDownloadUrl = latest.assets.firstOrNull { it.name == "ratoscord-manager.apk" }?.browserDownloadUrl
-            showUpdateDialog = updateDownloadUrl != null && latest.tagName.removePrefix("v") != BuildConfig.VERSION_NAME
+
+            val latestVersionCode = latest.tagName.removePrefix("v").substringBefore("-").replace(".", "").toIntOrNull()
+                ?: return@launch
+            if (latestVersionCode < BuildConfig.VERSION_CODE) return@launch
+
+            updateDownloadUrl = latest.assets.firstOrNull { it.name == "ratoscord-manager.apk" }
+                ?.browserDownloadUrl
+                ?.takeIf { latestVersionCode > BuildConfig.VERSION_CODE }
+            showUpdateDialog = updateDownloadUrl != null
             if (prefs.moduleVersion != latest.tagName && latest.assets.any { it.name == "ratoscord-xposed.apk" }) {
                 val module = prefs.DEFAULT_MODULE_LOCATION
                 if (!module.exists() || module.delete()) prefs.moduleVersion = latest.tagName

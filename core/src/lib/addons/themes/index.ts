@@ -109,10 +109,13 @@ export function selectTheme(theme: VdThemeInfo | null, write = true) {
 
 export async function removeTheme(id: string) {
     const theme = themes[id];
-    if (theme.selected) await selectTheme(null);
+    if (!theme) return false;
+
+    const wasSelected = theme.selected;
+    if (wasSelected) await selectTheme(null);
     delete themes[id];
 
-    return theme.selected;
+    return wasSelected;
 }
 
 export async function updateThemes() {

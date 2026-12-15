@@ -12,7 +12,7 @@ const { showSimpleActionSheet } = lazyDestructure(() => findByProps("showSimpleA
 const useStyles = createStyles({
     card: {
         backgroundColor: semanticColors?.CARD_SECONDARY_BG,
-        borderRadius: 12,
+        borderRadius: 16,
         overflow: "hidden"
     },
     header: {
@@ -91,7 +91,7 @@ export default function AddonCard(props: CardProps) {
     const styles = useStyles();
 
     return (
-        <Card>
+        <Card style={styles.card}>
             <Stack spacing={16}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <View style={styles.headerLeading}>
